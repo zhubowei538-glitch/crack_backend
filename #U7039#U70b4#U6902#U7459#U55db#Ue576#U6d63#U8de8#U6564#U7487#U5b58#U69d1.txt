@@ -1,0 +1,29 @@
+实时视频功能使用说明
+
+1. 后端运行位置
+   在运行 Flask 后端的电脑上启动：
+   python app.py
+
+   app.py 已改为：
+   app.run(host="0.0.0.0", port=5000, debug=True, threaded=True, use_reloader=False)
+
+2. 树莓派端运行位置
+   raspberry_stream.py 是树莓派端脚本，不是 Flask 后端代码。
+   把 raspberry_stream.py 放到树莓派上运行：
+   python3 raspberry_stream.py
+
+3. 树莓派上传地址
+   raspberry_stream.py 中默认写的是：
+   SERVER_URL = "http://192.168.1.8:5000/stream_frame"
+
+   后续如果 Flask 程序运行在树莓派那位同学的电脑上，
+   请把 192.168.1.8 改成那位同学电脑的 IPv4 地址。
+
+4. 前端查看实时视频
+   浏览器打开：
+   http://运行Flask电脑IP:5000/login_page
+
+   登录后进入主页，点击“实时视频”模块即可查看树莓派实时上传的视频画面。
+
+5. 后端抽帧检测
+   后端接收到树莓派上传的视频帧后，会每隔 2 秒保存一张关键帧，调用 detect_adapter.py 中的 detect_crack()，并将检测结果保存到 SQLite 数据库。

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>实时巡检视频观察界面</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        body {
+            background: #f2f5f9;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        .observer-container {
+            max-width: 1160px;
+            margin: 30px auto;
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .observer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .observer-header h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .observer-header p {
+            margin: 8px 0 0;
+            color: #666;
+        }
+
+        .video-box {
+            background: #111;
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .video-box img {
+            width: 960px;
+            max-width: 100%;
+            border-radius: 6px;
+            background: black;
+        }
+
+        .video-caption {
+            color: #d6e9ff;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .status-box,
+        .capture-panel,
+        .car-section {
+            margin-top: 18px;
+            padding: 16px;
+            background: #f8fbff;
+            border: 1px solid #d9e8ff;
+            border-radius: 8px;
+        }
+
+        .status-box {
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .back-btn {
+            background: #d9534f;
+            min-width: 100px;
+        }
+
+        .capture-panel {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .task-bind {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 100%;
+            flex-wrap: wrap;
+            color: #555;
+        }
+
+        .task-bind select {
+            min-width: 320px;
+            max-width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #cddded;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .task-bind button {
+            min-width: 90px;
+            padding: 9px 14px;
+        }
+
+        .capture-panel button {
+            min-width: 130px;
+        }
+
+        .capture-btn {
+            background: #28a745;
+        }
+
+        .capture-info {
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .capture-preview {
+            display: block;
+            width: 180px;
+            max-width: 100%;
+            margin-top: 8px;
+            border: 1px solid #d9e8ff;
+            border-radius: 6px;
+            background: white;
+        }
+
+        .car-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .car-header h2 {
+            margin: 0;
+            border-left: 5px solid #1f7ae0;
+            padding-left: 10px;
+            font-size: 22px;
+        }
+
+        .car-status-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        .car-status-tag.online {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .car-status-tag.offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .car-config {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            color: #555;
+        }
+
+        .car-config input {
+            width: 260px;
+            max-width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #cddded;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .car-config button {
+            padding: 9px 14px;
+        }
+
+        .car-panel {
+            display: grid;
+            grid-template-columns: 230px minmax(260px, 1fr) 260px;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .car-dpad {
+            display: grid;
+            grid-template-columns: 72px 72px 72px;
+            grid-template-rows: 72px 72px 72px;
+            gap: 6px;
+            justify-content: start;
+            touch-action: none;
+        }
+
+        .car-dpad button {
+            width: 72px;
+            height: 72px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            padding: 0;
+            font-size: 28px;
+            user-select: none;
+        }
+
+        .car-dpad button:active {
+            transform: scale(0.96);
+        }
+
+        .c-up {
+            grid-column: 2;
+            background: #1f7ae0;
+        }
+
+        .c-left {
+            grid-column: 1;
+            grid-row: 2;
+            background: #1f7ae0;
+        }
+
+        .c-stop {
+            grid-column: 2;
+            grid-row: 2;
+            background: #d9534f;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .c-right {
+            grid-column: 3;
+            grid-row: 2;
+            background: #1f7ae0;
+        }
+
+        .c-down {
+            grid-column: 2;
+            grid-row: 3;
+            background: #1f7ae0;
+        }
+
+        .car-extra {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .car-speed-row,
+        .servo-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .car-speed-row label,
+        .servo-row label {
+            color: #555;
+            min-width: 58px;
+        }
+
+        .car-speed-row input[type="range"] {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .speed-value {
+            min-width: 38px;
+            font-weight: bold;
+            color: #1f7ae0;
+        }
+
+        .servo-row button,
+        .light-btn {
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        .light-btn {
+            width: fit-content;
+        }
+
+        .light-btn.on {
+            background: #f0ad4e;
+        }
+
+        .light-btn.off {
+            background: #666;
+        }
+
+        .sensor-info {
+            background: white;
+            border: 1px solid #d9e8ff;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .sensor-info .val {
+            font-weight: bold;
+            color: #1f7ae0;
+        }
+
+        .sensor-info .warn {
+            color: #d9534f;
+            font-weight: bold;
+        }
+
+        .car-message {
+            margin-top: 12px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 900px) {
+            .observer-header,
+            .car-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .car-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .car-dpad {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="observer-container">
+        <div class="observer-header">
+            <div>
+                <h1>实时巡检视频观察界面</h1>
+                <p>观察员可查看树莓派实时上传的视频画面，并控制小车完成现场移动。</p>
+            </div>
+
+            <button class="back-btn" onclick="logout()">退出登录</button>
+        </div>
+
+        <div class="video-box">
+            <img src="/video_feed" alt="实时巡检视频">
+            <div class="video-caption">红色轮廓和半透明区域为算法识别到的裂纹标注。</div>
+        </div>
+
+        <div class="capture-panel">
+            <div class="task-bind">
+                <label for="boundTaskSelect">绑定工单</label>
+                <select id="boundTaskSelect">
+                    <option value="">正在加载工单...</option>
+                </select>
+                <button type="button" onclick="loadObserverTasks()">刷新工单</button>
+            </div>
+            <button class="capture-btn" id="captureBtn" onclick="capturePhoto()">拍照</button>
+            <div class="capture-info" id="captureInfo">拍照状态：等待拍照，可按空格键拍照。</div>
+        </div>
+
+        <div class="car-section">
+            <div class="car-header">
+                <h2>小车遥控 <span id="carStatusTag" class="car-status-tag offline">等待连接</span></h2>
+                <div class="car-config">
+                    <label for="carBaseUrl">控制地址</label>
+                    <input id="carBaseUrl" type="text" placeholder="http://树莓派WiFi地址">
+                    <button type="button" onclick="saveCarConfig()">保存地址</button>
+                </div>
+            </div>
+
+            <div class="car-panel">
+                <div class="car-dpad" aria-label="小车移动控制">
+                    <button class="c-up" type="button" data-move="forward" aria-label="键盘上方向键前进">↑</button>
+                    <button class="c-left" type="button" data-move="left" aria-label="键盘左方向键左转">←</button>
+                    <button class="c-stop" type="button" onclick="carCmd('stop')">停止</button>
+                    <button class="c-right" type="button" data-move="right" aria-label="键盘右方向键右转">→</button>
+                    <button class="c-down" type="button" data-move="backward" aria-label="键盘下方向键后退">↓</button>
+                </div>
+
+                <div class="car-extra">
+                    <div class="car-speed-row">
+                        <label for="speedSlider">速度</label>
+                        <input type="range" id="speedSlider" min="60" max="255" value="200">
+                        <span class="speed-value" id="speedVal">200</span>
+                    </div>
+                    <div class="servo-row">
+                        <label>前舵机</label>
+                        <button type="button" onclick="carCmd('servo', { num: 1, dir: 1 })">左</button>
+                        <button type="button" onclick="carCmd('servo', { num: 1, dir: 0 })">停</button>
+                        <button type="button" onclick="carCmd('servo', { num: 1, dir: 2 })">右</button>
+                    </div>
+                    <div class="servo-row">
+                        <label>后舵机</label>
+                        <button type="button" onclick="carCmd('servo', { num: 2, dir: 1 })">左</button>
+                        <button type="button" onclick="carCmd('servo', { num: 2, dir: 0 })">停</button>
+                        <button type="button" onclick="carCmd('servo', { num: 2, dir: 2 })">右</button>
+                    </div>
+                    <button class="light-btn off" type="button" id="lightBtn" onclick="toggleLight()">大灯：关闭</button>
+                </div>
+
+                <div class="sensor-info" id="sensorInfo">
+                    <span>超声波距离：</span><span class="val">--</span> cm<br>
+                    <span>红外避障：</span><span class="val">--</span><br>
+                    <span>速度：</span><span class="val">--</span><br>
+                    <span>大灯：</span><span class="val">--</span>
+                </div>
+            </div>
+
+            <div class="car-message" id="carMessage">正在读取小车控制地址。</div>
+        </div>
+
+        <div class="status-box" id="statusBox">
+            正在等待树莓派实时视频帧上传……
+        </div>
+    </div>
+
+    <script>
+        const movementKeys = {
+            ArrowUp: "forward",
+            ArrowDown: "backward",
+            ArrowLeft: "left",
+            ArrowRight: "right"
+        };
+
+        let lightOn = false;
+        let captureBusy = false;
+        let lastMoveCommand = "";
+        let boundTaskId = localStorage.getItem("observerBoundTaskId") || "";
+        const pressedMoveKeys = new Set();
+
+        function escapeHtml(value) {
+            return String(value == null ? "" : value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function logout() {
+            fetch("/logout", { method: "POST" })
+            .finally(() => {
+                window.location.href = "/login_page";
+            });
+        }
+
+        function setStatusLines(element, lines) {
+            element.innerHTML = lines.map(escapeHtml).join("<br>");
+        }
+
+        function setCarStatus(online, message) {
+            const tag = document.getElementById("carStatusTag");
+            tag.className = "car-status-tag " + (online ? "online" : "offline");
+            tag.innerText = online ? "已连接" : "离线";
+
+            if (message) {
+                document.getElementById("carMessage").innerText = message;
+            }
+        }
+
+        function updateLightButton() {
+            const btn = document.getElementById("lightBtn");
+            btn.className = "light-btn " + (lightOn ? "on" : "off");
+            btn.innerText = "大灯：" + (lightOn ? "开启" : "关闭");
+        }
+
+        function setCaptureButtonLoading(loading) {
+            const btn = document.getElementById("captureBtn");
+            captureBusy = loading;
+            btn.disabled = loading;
+            btn.innerText = loading ? "拍照中" : "拍照";
+        }
+
+        function getSelectedTaskId() {
+            const select = document.getElementById("boundTaskSelect");
+            return select ? select.value : "";
+        }
+
+        function getSelectedTaskText() {
+            const select = document.getElementById("boundTaskSelect");
+            if (!select || !select.value || !select.selectedOptions.length) {
+                return "";
+            }
+
+            return select.selectedOptions[0].textContent;
+        }
+
+        function loadObserverTasks() {
+            fetch("/tasks")
+            .then(response => response.json())
+            .then(result => {
+                const select = document.getElementById("boundTaskSelect");
+                const tasks = result.data || [];
+                const previousValue = select.value || boundTaskId;
+
+                if (result.code !== 200) {
+                    select.innerHTML = '<option value="">工单加载失败</option>';
+                    return;
+                }
+
+                if (!tasks.length) {
+                    select.innerHTML = '<option value="">请先在操作员界面创建工单</option>';
+                    boundTaskId = "";
+                    localStorage.removeItem("observerBoundTaskId");
+                    return;
+                }
+
+                select.innerHTML = tasks.map(task => {
+                    const label = "#" + task.id + " " + task.task_name + " / " + task.location + " / " + task.status;
+                    return '<option value="' + escapeHtml(task.id) + '">' + escapeHtml(label) + '</option>';
+                }).join("");
+
+                if (tasks.some(task => String(task.id) === String(previousValue))) {
+                    select.value = previousValue;
+                } else {
+                    select.value = String(tasks[0].id);
+                }
+
+                boundTaskId = select.value;
+                localStorage.setItem("observerBoundTaskId", boundTaskId);
+            })
+            .catch(() => {
+                const select = document.getElementById("boundTaskSelect");
+                select.innerHTML = '<option value="">工单加载失败</option>';
+            });
+        }
+
+        function capturePhoto() {
+            if (captureBusy) return;
+
+            const taskId = getSelectedTaskId();
+            const taskText = getSelectedTaskText();
+            if (!taskId) {
+                alert("请先选择要绑定的巡检工单。");
+                return;
+            }
+
+            setCaptureButtonLoading(true);
+            document.getElementById("captureInfo").innerText = "拍照状态：已发送拍照命令，绑定工单：" + taskText;
+
+            fetch("/capture/request", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ task_id: taskId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code !== 200) {
+                    alert(data.msg || "拍照命令发送失败。");
+                }
+                checkCaptureStatus();
+            })
+            .catch(() => alert("拍照请求发送失败，请检查后端服务。"))
+            .finally(() => {
+                setTimeout(() => {
+                    setCaptureButtonLoading(false);
+                    checkCaptureStatus();
+                }, 600);
+            });
+        }
+
+        function checkCaptureStatus() {
+            fetch("/capture/status")
+            .then(response => response.json())
+            .then(result => {
+                const data = result.data || {};
+                const statusBox = document.getElementById("statusBox");
+                const captureInfo = document.getElementById("captureInfo");
+
+                if (data.has_frame) {
+                    const detection = data.latest_detection;
+                    if (detection) {
+                        if (detection.error) {
+                            setStatusLines(statusBox, [
+                                "实时视频连接正常，但算法暂未完成推理。",
+                                "原因：" + detection.error
+                            ]);
+                        } else {
+                            setStatusLines(statusBox, [
+                                "实时视频连接正常，画面已完成算法标注。",
+                                "最新结果：" + (detection.has_crack ? "发现裂纹" : "未发现明显裂纹") + "，置信度 " + ((detection.confidence || 0) * 100).toFixed(1) + "%。"
+                            ]);
+                        }
+                    } else {
+                        setStatusLines(statusBox, ["实时视频连接正常，正在等待算法分析结果。"]);
+                    }
+                } else {
+                    setStatusLines(statusBox, ["暂未收到树莓派视频帧，请确认树莓派上传程序已启动，且上传地址填写正确。"]);
+                }
+
+                if (data.pending) {
+                    const taskText = data.task_name ? "，绑定工单：" + data.task_name : "";
+                    captureInfo.innerText = "拍照状态：等待树莓派上传图片" + taskText + "。";
+                } else if (data.last_photo) {
+                    const photoUrl = encodeURI(data.last_photo);
+                    let html =
+                        "最近拍照时间：" + escapeHtml(data.last_capture_time || "-") + "<br>" +
+                        "绑定工单：" + escapeHtml(data.task_name || "未绑定") + "<br>" +
+                        '最近图片：<a href="' + photoUrl + '" target="_blank">点击查看</a><br>' +
+                        '<img src="' + photoUrl + '" class="capture-preview" loading="lazy">' +
+                        "保存位置：" + escapeHtml(data.upload_dir || "uploads");
+                    if (data.last_record_id) {
+                        html += "<br>巡检记录编号：" + escapeHtml(data.last_record_id);
+                    }
+                    captureInfo.innerHTML = html;
+                } else {
+                    captureInfo.innerText = "拍照状态：等待拍照，可按空格键拍照。";
+                }
+            })
+            .catch(() => {
+                document.getElementById("statusBox").innerHTML = "无法获取实时视频状态，请检查 Flask 后端是否正常运行。";
+            });
+        }
+
+        function loadCarConfig() {
+            fetch("/car/config")
+            .then(response => response.json())
+            .then(result => {
+                const baseUrl = result.data && result.data.base_url ? result.data.base_url : "";
+                document.getElementById("carBaseUrl").value = baseUrl;
+                document.getElementById("carMessage").innerText = "当前控制地址：" + (baseUrl || "未配置");
+                pollCarSensor();
+            })
+            .catch(() => {
+                setCarStatus(false, "无法读取小车控制地址。");
+            });
+        }
+
+        function saveCarConfig() {
+            const baseUrl = document.getElementById("carBaseUrl").value.trim();
+            fetch("/car/config", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ base_url: baseUrl })
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.code === 200) {
+                    const savedUrl = result.data && result.data.base_url ? result.data.base_url : baseUrl;
+                    const input = document.getElementById("carBaseUrl");
+                    input.value = savedUrl;
+                    input.blur();
+                    setCarStatus(false, "控制地址已保存：" + savedUrl);
+                    pollCarSensor();
+                } else {
+                    setCarStatus(false, result.msg || "小车控制地址保存失败。");
+                }
+            })
+            .catch(() => setCarStatus(false, "小车控制地址保存失败。"));
+        }
+
+        function carCmd(cmd, opts) {
+            const movingCommands = ["forward", "backward", "left", "right", "stop"];
+            if (movingCommands.includes(cmd) && cmd === lastMoveCommand) {
+                return Promise.resolve(true);
+            }
+
+            opts = opts || {};
+            const body = { command: cmd };
+            if (cmd === "speed") {
+                body.value = opts.value;
+            } else if (cmd === "servo") {
+                body.num = opts.num;
+                body.dir = opts.dir;
+            } else if (cmd === "light") {
+                body.value = opts.value;
+            }
+
+            return fetch("/car/control", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+            })
+            .then(response => response.json())
+            .then(data => {
+                const ok = data.code === 200;
+                setCarStatus(ok, ok ? "小车指令已发送。" : (data.msg || "小车指令发送失败。"));
+                if (movingCommands.includes(cmd)) {
+                    lastMoveCommand = ok ? cmd : "";
+                }
+                return ok;
+            })
+            .catch(() => {
+                setCarStatus(false, "小车指令发送失败，请检查控制地址和 WiFi 连接。");
+                if (movingCommands.includes(cmd)) {
+                    lastMoveCommand = "";
+                }
+                return false;
+            });
+        }
+
+        function updateSpeed(sendToCar) {
+            const val = parseInt(document.getElementById("speedSlider").value, 10);
+            document.getElementById("speedVal").innerText = val;
+            if (sendToCar) {
+                carCmd("speed", { value: val });
+            }
+        }
+
+        function toggleLight() {
+            const nextLight = !lightOn;
+            carCmd("light", { value: nextLight ? 1 : 0 }).then(ok => {
+                if (ok) {
+                    lightOn = nextLight;
+                    updateLightButton();
+                }
+            });
+        }
+
+        function updateSensorInfo(data) {
+            const obsClass = data.obstacle ? "warn" : "val";
+            const obsText = data.obstacle ? "有障碍物" : "无障碍物";
+            document.getElementById("sensorInfo").innerHTML =
+                '<span>超声波距离：</span><span class="val">' + escapeHtml(data.distance) + '</span> cm<br>' +
+                '<span>红外避障：</span><span class="' + obsClass + '">' + obsText + '</span><br>' +
+                '<span>速度：</span><span class="val">' + escapeHtml(data.speed) + '</span><br>' +
+                '<span>大灯：</span><span class="val">' + (data.light ? "开启" : "关闭") + '</span>';
+
+            lightOn = !!data.light;
+            updateLightButton();
+
+            if (typeof data.speed !== "undefined") {
+                const speed = Math.max(60, Math.min(255, parseInt(data.speed, 10) || 200));
+                document.getElementById("speedSlider").value = speed;
+                document.getElementById("speedVal").innerText = speed;
+            }
+        }
+
+        function pollCarSensor() {
+            fetch("/car/sensor")
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) {
+                    setCarStatus(true, "小车传感器连接正常。");
+                    updateSensorInfo(data);
+                } else {
+                    setCarStatus(false, data.msg || "无法获取小车传感器数据。");
+                }
+            })
+            .catch(() => setCarStatus(false, "无法获取小车传感器数据，请检查控制地址和 WiFi 连接。"));
+        }
+
+        document.querySelectorAll("[data-move]").forEach(button => {
+            const command = button.dataset.move;
+
+            button.addEventListener("pointerdown", event => {
+                event.preventDefault();
+                button.setPointerCapture(event.pointerId);
+                carCmd(command);
+            });
+
+            ["pointerup", "pointercancel", "pointerleave"].forEach(eventName => {
+                button.addEventListener(eventName, event => {
+                    event.preventDefault();
+                    carCmd("stop");
+                });
+            });
+        });
+
+        document.getElementById("speedSlider").addEventListener("input", () => updateSpeed(false));
+        document.getElementById("speedSlider").addEventListener("change", () => updateSpeed(true));
+
+        document.addEventListener("keydown", event => {
+            if (["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)) return;
+
+            const key = event.key.toLowerCase();
+            const moveCommand = movementKeys[event.code];
+            if (moveCommand) {
+                event.preventDefault();
+                if (!pressedMoveKeys.has(event.code)) {
+                    pressedMoveKeys.add(event.code);
+                    carCmd(moveCommand);
+                }
+            } else if (event.code === "Space") {
+                event.preventDefault();
+                if (!event.repeat) {
+                    capturePhoto();
+                }
+            } else if (key === "q") {
+                event.preventDefault();
+                carCmd("servo", { num: 1, dir: 1 });
+            } else if (key === "e") {
+                event.preventDefault();
+                carCmd("servo", { num: 1, dir: 2 });
+            } else if (key === "z") {
+                event.preventDefault();
+                carCmd("servo", { num: 2, dir: 1 });
+            } else if (key === "c") {
+                event.preventDefault();
+                carCmd("servo", { num: 2, dir: 2 });
+            } else if (key === "l") {
+                event.preventDefault();
+                toggleLight();
+            }
+        });
+
+        document.addEventListener("keyup", event => {
+            if (["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName)) return;
+
+            if (movementKeys[event.code]) {
+                event.preventDefault();
+                pressedMoveKeys.delete(event.code);
+                if (pressedMoveKeys.size === 0) {
+                    carCmd("stop");
+                }
+            }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) {
+                pressedMoveKeys.clear();
+                carCmd("stop");
+            }
+        });
+
+        setInterval(checkCaptureStatus, 2000);
+        setInterval(pollCarSensor, 1000);
+        document.getElementById("boundTaskSelect").addEventListener("change", event => {
+            boundTaskId = event.target.value;
+            if (boundTaskId) {
+                localStorage.setItem("observerBoundTaskId", boundTaskId);
+            } else {
+                localStorage.removeItem("observerBoundTaskId");
+            }
+        });
+        loadObserverTasks();
+        checkCaptureStatus();
+        loadCarConfig();
+        updateSpeed(false);
+    </script>
+</body>
+</html>

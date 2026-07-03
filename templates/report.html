@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ report.title }} - {{ report.report_no }}</title>
+    <style>
+        body {
+            margin: 0;
+            background: #f2f5f9;
+            color: #222;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+
+        .report-page {
+            width: 860px;
+            margin: 28px auto;
+            background: white;
+            padding: 42px 50px;
+            border-radius: 10px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+
+        .report-header {
+            border-bottom: 2px solid #1f7ae0;
+            padding-bottom: 18px;
+            margin-bottom: 24px;
+        }
+
+        .report-header h1 {
+            margin: 0 0 10px;
+            font-size: 28px;
+        }
+
+        .meta {
+            color: #666;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 24px;
+            margin: 18px 0 24px;
+        }
+
+        .item {
+            border-bottom: 1px solid #e5edf7;
+            padding-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        .item strong {
+            color: #444;
+        }
+
+        .section h2 {
+            margin: 24px 0 12px;
+            border-left: 5px solid #1f7ae0;
+            padding-left: 10px;
+            font-size: 20px;
+        }
+
+        .result {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: #edf4ff;
+            color: #1f7ae0;
+            font-weight: bold;
+        }
+
+        .inspection-img {
+            width: 100%;
+            max-height: 440px;
+            object-fit: contain;
+            border: 1px solid #d9e8ff;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        .suggestion {
+            line-height: 1.9;
+            background: #f8fbff;
+            border: 1px solid #d9e8ff;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button,
+        a.button {
+            display: inline-block;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: #1f7ae0;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .report-page {
+                width: auto;
+                margin: 0;
+                box-shadow: none;
+                border-radius: 0;
+            }
+
+            .actions {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="report-page">
+        <div class="report-header">
+            <h1>{{ report.title }}</h1>
+            <div class="meta">
+                报告编号：{{ report.report_no }}<br>
+                生成时间：{{ report.generated_time }}
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>巡检信息</h2>
+            <div class="grid">
+                <div class="item"><strong>巡检记录编号：</strong>{{ report.record_id }}</div>
+                <div class="item"><strong>检测时间：</strong>{{ report.create_time }}</div>
+                <div class="item"><strong>关联工单：</strong>{{ report.task_names }}</div>
+                <div class="item"><strong>巡检位置：</strong>{{ report.task_locations }}</div>
+                <div class="item"><strong>检测图片：</strong>{{ report.image_name }}</div>
+                <div class="item"><strong>检测结果：</strong><span class="result">{{ report.result }}</span></div>
+                <div class="item"><strong>裂纹等级：</strong>{{ report.level }}</div>
+                <div class="item"><strong>置信度：</strong>{{ report.confidence }}</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>检测图像</h2>
+            <img class="inspection-img" src="{{ report.image_url }}" alt="巡检检测图像">
+        </div>
+
+        <div class="section">
+            <h2>处理建议</h2>
+            <div class="suggestion">{{ report.suggestion }}</div>
+        </div>
+
+        {% if not download_mode %}
+        <div class="actions">
+            <button onclick="window.print()">打印报告</button>
+            <a class="button" href="/report/{{ report.record_id }}/download">下载 HTML 报告</a>
+            <a class="button" href="/report/{{ report.record_id }}/download.docx">下载 Word 报告</a>
+            <a class="button" href="/report/{{ report.record_id }}/download.pdf">下载 PDF 报告</a>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

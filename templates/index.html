@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>建筑表面裂纹智能巡检系统</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        .top-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .stat-card .num {
+            margin-top: 10px;
+            font-size: 30px;
+            font-weight: bold;
+            color: #1f7ae0;
+        }
+
+        .visual-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .chart-box {
+            background: white;
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+        }
+
+        .chart-box h3 {
+            margin: 0 0 14px;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .bar-row {
+            display: grid;
+            grid-template-columns: 82px 1fr 42px;
+            gap: 10px;
+            align-items: center;
+            margin: 10px 0;
+            font-size: 13px;
+        }
+
+        .bar-track {
+            height: 12px;
+            background: #edf4ff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            min-width: 2px;
+            border-radius: 8px;
+            background: #1f7ae0;
+        }
+
+        .bar-fill.warn {
+            background: #d9534f;
+        }
+
+        .bar-fill.ok {
+            background: #28a745;
+        }
+
+        .trend-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            align-items: end;
+            height: 130px;
+        }
+
+        .trend-item {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            height: 100%;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .trend-bar {
+            width: 100%;
+            min-height: 4px;
+            border-radius: 6px 6px 0 0;
+            background: #1f7ae0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .form-grid input, .form-grid select, textarea {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: "Microsoft YaHei";
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 14px 0 10px;
+        }
+
+        .filter-grid input,
+        .filter-grid select {
+            padding: 9px 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-family: "Microsoft YaHei";
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 70px;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+        .small-img {
+            width: 80px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: #edf4ff;
+            color: #1f7ae0;
+            font-size: 12px;
+        }
+
+        .danger {
+            background: #d9534f;
+        }
+
+        .success {
+            background: #28a745;
+        }
+
+        .warning {
+            background: #f0ad4e;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .action-buttons button {
+            margin: 2px;
+        }
+
+        .logout {
+            margin-top: 30px;
+            background: #d9534f;
+            width: 100%;
+        }
+
+        .note {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        <div class="sidebar">
+            <h2>裂纹巡检系统</h2>
+            <a href="#dashboard">系统概览</a>
+            <a href="#task">巡检工单</a>
+            <a href="#history">历史记录</a>
+            <a href="#user">用户管理</a>
+            <a href="#report">巡检报告</a>
+            <button class="logout" onclick="logout()">退出登录</button>
+        </div>
+
+        <div class="main">
+            <h1>建筑表面裂纹智能巡检系统</h1>
+            <p class="subtitle">后端巡检数据智能计算与前端可视化平台</p>
+
+            <!-- 系统统计 -->
+            <section id="dashboard">
+                <div class="top-stats">
+                    <div class="stat-card">
+                        <h3>巡检记录总数</h3>
+                        <div class="num" id="totalRecords">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>发现裂纹数量</h3>
+                        <div class="num" id="crackRecords">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>巡检工单总数</h3>
+                        <div class="num" id="totalTasks">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>进行中工单</h3>
+                        <div class="num" id="runningTasks">0</div>
+                    </div>
+                </div>
+
+                <div class="visual-grid">
+                    <div class="chart-box">
+                        <h3>裂纹结果占比</h3>
+                        <div id="crackRatioChart"></div>
+                    </div>
+                    <div class="chart-box">
+                        <h3>裂纹等级分布</h3>
+                        <div id="levelChart"></div>
+                    </div>
+                    <div class="chart-box">
+                        <h3>近 7 天巡检趋势</h3>
+                        <div id="recentChart"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 巡检工单管理 -->
+            <section class="card" id="task">
+                <div class="section-title">
+                    <h2>巡检工单管理</h2>
+                    <button onclick="loadTasks()">刷新工单</button>
+                </div>
+
+                <div class="form-grid">
+                    <input type="text" id="taskName" placeholder="工单名称，例如：教学楼外墙巡检">
+                    <input type="text" id="taskLocation" placeholder="巡检位置，例如：教学楼A区">
+                    <select id="taskPriority">
+                        <option value="普通">普通</option>
+                        <option value="重要">重要</option>
+                        <option value="紧急">紧急</option>
+                    </select>
+                    <input type="text" id="taskManager" placeholder="负责人，例如：admin">
+                    <input type="text" id="planStartTime" placeholder="计划开始时间：2026-05-13">
+                    <input type="text" id="planEndTime" placeholder="计划结束时间：2026-05-20">
+                </div>
+
+                <textarea id="taskDescription" placeholder="工单描述，例如：对教学楼外墙裂纹区域进行图像采集和检测。"></textarea>
+
+                <button onclick="createTask()">创建巡检工单</button>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>工单名称</th>
+                            <th>位置</th>
+                            <th>优先级</th>
+                            <th>状态</th>
+                            <th>负责人</th>
+                            <th>记录数</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="taskBody"></tbody>
+                </table>
+            </section>
+
+            <!-- 历史记录 -->
+            <section class="card" id="history">
+                <div class="section-title">
+                    <h2>历史巡检记录</h2>
+                    <button onclick="loadHistory()">刷新历史记录</button>
+                </div>
+
+                <div class="filter-grid">
+                    <input type="text" id="historyKeyword" placeholder="图片名称/建议关键词">
+                    <select id="historyHasCrack">
+                        <option value="">全部结果</option>
+                        <option value="true">有裂纹</option>
+                        <option value="false">未发现裂纹</option>
+                    </select>
+                    <select id="historyLevel">
+                        <option value="">全部等级</option>
+                        <option value="轻微裂纹">轻微裂纹</option>
+                        <option value="中度裂纹">中度裂纹</option>
+                        <option value="严重裂纹">严重裂纹</option>
+                        <option value="未发现明显裂纹">未发现明显裂纹</option>
+                        <option value="算法未运行">算法未运行</option>
+                    </select>
+                    <input type="number" id="historyTaskId" placeholder="工单编号">
+                    <input type="text" id="historyLocation" placeholder="巡检位置">
+                    <input type="date" id="historyStartTime">
+                    <input type="date" id="historyEndTime">
+                    <div>
+                        <button onclick="loadHistory()">查询</button>
+                        <button onclick="resetHistoryFilters()">重置</button>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>图片预览</th>
+                            <th>图片名称</th>
+                            <th>检测结果</th>
+                            <th>置信度</th>
+                            <th>裂纹等级</th>
+                            <th>关联工单/位置</th>
+                            <th>检测时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody"></tbody>
+                </table>
+            </section>
+
+            <!-- 用户管理 -->
+            <section class="card" id="user">
+                <div class="section-title">
+                    <h2>用户管理</h2>
+                    <button onclick="loadUsers()">刷新用户</button>
+                </div>
+
+                <div class="form-grid">
+                    <input type="text" id="newUsername" placeholder="新用户名">
+                    <input type="password" id="newPassword" placeholder="新用户密码">
+                    <select id="newRole">
+                        <option value="admin">管理员</option>
+                        <option value="operator">操作员</option>
+                        <option value="observer">观察员</option>
+                    </select>
+                </div>
+
+                <button onclick="createUser()">新增用户</button>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>编号</th>
+                            <th>用户名</th>
+                            <th>角色</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userBody"></tbody>
+                </table>
+            </section>
+
+            <!-- 巡检报告 -->
+            <section class="card" id="report">
+                <h2>巡检报告</h2>
+                <div id="reportBox" class="report-box">
+                    请选择历史记录中的“生成报告”。
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        const HISTORY_LIMIT = 50;
+        const TASK_RECORD_LIMIT = 50;
+
+        function buildHistoryQuery() {
+            const params = new URLSearchParams();
+            params.set("limit", HISTORY_LIMIT);
+
+            const filters = [
+                ["keyword", "historyKeyword"],
+                ["has_crack", "historyHasCrack"],
+                ["level", "historyLevel"],
+                ["task_id", "historyTaskId"],
+                ["location", "historyLocation"],
+                ["start_time", "historyStartTime"],
+                ["end_time", "historyEndTime"]
+            ];
+
+            filters.forEach(([name, id]) => {
+                const value = document.getElementById(id).value.trim();
+                if (value) {
+                    params.set(name, value);
+                }
+            });
+
+            return params.toString();
+        }
+
+        function resetHistoryFilters() {
+            [
+                "historyKeyword",
+                "historyHasCrack",
+                "historyLevel",
+                "historyTaskId",
+                "historyLocation",
+                "historyStartTime",
+                "historyEndTime"
+            ].forEach(id => {
+                document.getElementById(id).value = "";
+            });
+
+            loadHistory();
+        }
+
+        function renderBarChart(containerId, items, totalValue) {
+            const container = document.getElementById(containerId);
+            const maxValue = totalValue || Math.max(...items.map(item => item.count), 0);
+
+            if (!items.length || maxValue <= 0) {
+                container.innerHTML = `<p class="note">暂无统计数据</p>`;
+                return;
+            }
+
+            container.innerHTML = items.map(item => {
+                const percent = Math.round((item.count / maxValue) * 100);
+                const colorClass = item.className || "";
+                return `
+                    <div class="bar-row">
+                        <span>${item.label}</span>
+                        <div class="bar-track"><div class="bar-fill ${colorClass}" style="width:${percent}%"></div></div>
+                        <strong>${item.count}</strong>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderTrendChart(items) {
+            const container = document.getElementById("recentChart");
+            const maxValue = Math.max(...items.map(item => item.count), 0);
+
+            if (!items.length || maxValue <= 0) {
+                container.innerHTML = `<p class="note">近 7 天暂无巡检记录</p>`;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="trend-grid">
+                    ${items.map(item => {
+                        const height = Math.max(4, Math.round((item.count / maxValue) * 100));
+                        return `
+                            <div class="trend-item" title="总数 ${item.count}，裂纹 ${item.crack_count}">
+                                <div>${item.count}</div>
+                                <div class="trend-bar" style="height:${height}%"></div>
+                                <div>${item.date}</div>
+                            </div>
+                        `;
+                    }).join("")}
+                </div>
+            `;
+        }
+
+        function renderStatsCharts(s) {
+            renderBarChart("crackRatioChart", [
+                { label: "发现裂纹", count: s.crack_records, className: "warn" },
+                { label: "未发现", count: s.normal_records, className: "ok" }
+            ], s.total_records);
+
+            renderBarChart("levelChart", (s.level_stats || []).map(item => ({
+                label: item.level,
+                count: item.count
+            })));
+
+            renderTrendChart(s.recent_record_stats || []);
+        }
+
+        function logout() {
+            fetch("/logout", { method: "POST" })
+            .finally(() => {
+                alert("已退出登录");
+                window.location.href = "/login_page";
+            });
+        }
+
+        function loadStats() {
+            fetch("/stats")
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) {
+                    const s = data.data;
+                    document.getElementById("totalRecords").innerText = s.total_records;
+                    document.getElementById("crackRecords").innerText = s.crack_records;
+                    document.getElementById("totalTasks").innerText = s.total_tasks;
+                    document.getElementById("runningTasks").innerText = s.running_tasks;
+                    renderStatsCharts(s);
+                }
+            });
+        }
+
+        function createTask() {
+            const data = {
+                task_name: document.getElementById("taskName").value,
+                location: document.getElementById("taskLocation").value,
+                priority: document.getElementById("taskPriority").value,
+                manager: document.getElementById("taskManager").value || "admin",
+                plan_start_time: document.getElementById("planStartTime").value,
+                plan_end_time: document.getElementById("planEndTime").value,
+                description: document.getElementById("taskDescription").value
+            };
+
+            fetch("/tasks", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.msg);
+                loadTasks();
+                loadStats();
+            });
+        }
+
+        function loadTasks() {
+            fetch("/tasks")
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById("taskBody");
+
+                tbody.innerHTML = "";
+
+                if (data.data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9">暂无巡检工单</td></tr>`;
+                    return;
+                }
+
+                const rows = data.data.map(item => `
+                        <tr>
+                            <td>${item.id}</td>
+                            <td>${item.task_name}</td>
+                            <td>${item.location}</td>
+                            <td><span class="tag">${item.priority}</span></td>
+                            <td>${item.status}</td>
+                            <td>${item.manager}</td>
+                            <td>${item.record_count}</td>
+                            <td>${item.create_time}</td>
+                            <td class="action-buttons">
+                                <button onclick="updateTaskStatus(${item.id}, '进行中')" class="warning">开始</button>
+                                <button onclick="updateTaskStatus(${item.id}, '已完成')" class="success">完成</button>
+                                <button onclick="loadTaskRecords(${item.id})">查看记录</button>
+                                <button onclick="deleteTask(${item.id})" class="danger">删除</button>
+                            </td>
+                        </tr>
+                    `);
+
+                tbody.innerHTML = rows.join("");
+            });
+        }
+
+        function updateTaskStatus(id, status) {
+            fetch("/task/" + id, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    status: status
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.msg);
+                loadTasks();
+                loadStats();
+            });
+        }
+
+        function deleteTask(id) {
+            if (!confirm("确定要删除这个巡检工单吗？")) {
+                return;
+            }
+
+            fetch("/task/" + id, {
+                method: "DELETE"
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.msg);
+                loadTasks();
+                loadStats();
+            });
+        }
+
+        function loadTaskRecords(id) {
+            fetch("/task/" + id + "/records?limit=" + TASK_RECORD_LIMIT)
+            .then(response => response.json())
+            .then(data => {
+                if (data.code !== 200) {
+                    alert(data.msg);
+                    return;
+                }
+
+                const task = data.task;
+                const records = data.data;
+
+                let html = `
+                    <h3>工单巡检记录</h3>
+                    <p><strong>工单名称：</strong>${task.task_name}</p>
+                    <p><strong>巡检位置：</strong>${task.location}</p>
+                    <p><strong>工单状态：</strong>${task.status}</p>
+                    <p><strong>关联记录数：</strong>${data.total || records.length}</p>
+                `;
+
+                if (data.total && data.total > records.length) {
+                    html += `<p>当前仅显示最近 ${records.length} 条记录，避免一次性加载过多图片导致页面卡顿。</p>`;
+                }
+
+                if (records.length === 0) {
+                    html += `<p>该工单暂无关联巡检图片。</p>`;
+                } else {
+                    records.forEach(item => {
+                        html += `
+                            <hr>
+                            <p><strong>图片：</strong>${item.image_name}</p>
+                            <img src="/${item.image_path}" class="preview-img" loading="lazy">
+                            <p><strong>结果：</strong>${item.result}</p>
+                            <p><strong>置信度：</strong>${(item.confidence * 100).toFixed(1)}%</p>
+                            <p><strong>等级：</strong>${item.level}</p>
+                        `;
+                    });
+                }
+
+                document.getElementById("reportBox").innerHTML = html;
+                location.hash = "#report";
+            });
+        }
+
+        function loadHistory() {
+            fetch("/history?" + buildHistoryQuery())
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById("historyBody");
+                tbody.innerHTML = "";
+
+                if (data.data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9">暂无符合条件的巡检记录</td></tr>`;
+                    return;
+                }
+
+                const rows = [];
+
+                if (data.total && data.total > data.data.length) {
+                    rows.push(`<tr><td colspan="9">当前仅显示最近 ${data.data.length} 条记录，共 ${data.total} 条，避免一次性加载过多图片导致页面卡顿。</td></tr>`);
+                }
+
+                data.data.forEach(item => {
+                    const taskText = item.task_names ? item.task_names : "-";
+                    const locationText = item.task_locations ? "<br><span class=\"note\">" + item.task_locations + "</span>" : "";
+
+                    rows.push(`
+                        <tr>
+                            <td>${item.id}</td>
+                            <td>
+                                <img src="/${item.image_path}" class="small-img" loading="lazy">
+                            </td>
+                            <td>${item.image_name}</td>
+                            <td>${item.result}</td>
+                            <td>${(item.confidence * 100).toFixed(1)}%</td>
+                            <td>${item.level}</td>
+                            <td>${taskText}${locationText}</td>
+                            <td>${item.create_time}</td>
+                            <td class="action-buttons">
+                                <button onclick="window.open('/${item.image_path}')">查看图片</button>
+                                <button onclick="loadReport(${item.id})">生成报告</button>
+                                <button onclick="deleteRecord(${item.id})" class="danger">删除</button>
+                            </td>
+                        </tr>
+                    `);
+                });
+
+                tbody.innerHTML = rows.join("");
+            });
+        }
+
+        function loadReport(id) {
+            fetch("/report/" + id)
+            .then(response => response.json())
+            .then(data => {
+                if (data.code !== 200) {
+                    alert(data.msg);
+                    return;
+                }
+
+                const report = data.data;
+
+                document.getElementById("reportBox").innerHTML = `
+                    <h3>${report.title}</h3>
+                    <p><strong>报告编号：</strong>${report.report_no}</p>
+                    <p><strong>巡检记录编号：</strong>${report.record_id}</p>
+                    <p><strong>关联工单：</strong>${report.task_names}</p>
+                    <p><strong>巡检位置：</strong>${report.task_locations}</p>
+                    <p><strong>检测图片：</strong>${report.image_name}</p>
+                    <img src="${report.image_url}" class="preview-img" loading="lazy">
+                    <p><strong>检测结果：</strong>${report.result}</p>
+                    <p><strong>置信度：</strong>${report.confidence}</p>
+                    <p><strong>裂纹等级：</strong>${report.level}</p>
+                    <p><strong>检测时间：</strong>${report.create_time}</p>
+                    <p><strong>处理建议：</strong>${report.suggestion}</p>
+                    <p class="action-buttons">
+                        <button onclick="window.open('/report/${report.record_id}/view')">查看正式报告</button>
+                        <button onclick="window.open('/report/${report.record_id}/download')">下载 HTML</button>
+                        <button onclick="window.open('/report/${report.record_id}/download.docx')">下载 Word</button>
+                        <button onclick="window.open('/report/${report.record_id}/download.pdf')">下载 PDF</button>
+                    </p>
+                `;
+
+                location.hash = "#report";
+            });
+        }
+
+        function deleteRecord(id) {
+            if (!confirm("确定要删除这条巡检记录吗？")) {
+                return;
+            }
+
+            fetch("/record/" + id, {
+                method: "DELETE"
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.msg);
+                loadHistory();
+                loadTasks();
+                loadStats();
+                document.getElementById("reportBox").innerHTML = "请选择历史记录中的“生成报告”。";
+            });
+        }
+
+        function loadUsers() {
+            fetch("/users")
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById("userBody");
+                tbody.innerHTML = "";
+
+                if (data.data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5">暂无用户</td></tr>`;
+                    return;
+                }
+
+                const rows = data.data.map(item => `
+                        <tr>
+                            <td>${item.id}</td>
+                            <td>${item.username}</td>
+                            <td>${item.role}</td>
+                            <td>${item.create_time}</td>
+                            <td class="action-buttons">
+                                <button onclick="changePassword(${item.id})">改密码</button>
+                                <button onclick="deleteUser(${item.id})" class="danger">删除</button>
+                            </td>
+                        </tr>
+                    `);
+
+                tbody.innerHTML = rows.join("");
+            });
+        }
+
+        function createUser() {
+            const username = document.getElementById("newUsername").value;
+            const password = document.getElementById("newPassword").value;
+            const role = document.getElementById("newRole").value;
+
+            fetch("/users", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password,
+                    role: role
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.msg);
+                loadUsers();
+            });
+        }
+
+        function deleteUser(id) {
+            if (!confirm("确定要删除该用户吗？")) {
+                return;
+            }
+
+            fetch("/user/" + id, {
+                method: "DELETE"
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.msg);
+                loadUsers();
+            });
+        }
+
+        function changePassword(id) {
+            const password = prompt("请输入新密码：");
+
+            if (!password) {
+                return;
+            }
+
+            fetch("/user/" + id + "/password", {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.msg);
+            });
+        }
+
+        window.onload = function() {
+            loadStats();
+            loadTasks();
+            loadHistory();
+            loadUsers();
+        };
+    </script>
+</body>
+</html>

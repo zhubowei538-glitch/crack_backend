@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+venv/
+.venv/
+instance/
+.idea/
+database.db
+database_backup_*.db
+uploads/
+videos/
+recorded_videos/
+outputs/
+results/

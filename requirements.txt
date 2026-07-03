@@ -1,0 +1,10 @@
+flask
+flask-cors
+flask-sqlalchemy
+werkzeug
+requests
+opencv-python
+numpy
+ultralytics
+python-docx
+reportlab

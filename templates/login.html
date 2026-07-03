@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>建筑表面裂纹智能巡检系统 - 登录</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        .channel-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .channel-buttons button {
+            flex: 1;
+        }
+
+        .observer-btn {
+            background: #28a745;
+        }
+
+        .operator-btn {
+            background: #1f7ae0;
+        }
+
+        .account-tip {
+            margin-top: 18px;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.8;
+            text-align: left;
+            background: #f5f7fa;
+            padding: 12px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body class="login-body">
+    <div class="login-box">
+        <h1>建筑表面裂纹智能巡检系统</h1>
+        <p>请选择登录通道</p>
+
+        <input type="text" id="username" placeholder="请输入用户名">
+        <input type="password" id="password" placeholder="请输入密码">
+
+        <div class="channel-buttons">
+            <button class="observer-btn" onclick="login('observer')">观察员通道</button>
+            <button class="operator-btn" onclick="login('operator')">操作员通道</button>
+        </div>
+
+        <div class="account-tip">
+            <strong>默认账号：</strong><br>
+            观察员：observer / 123456<br>
+            操作员：operator / 123456<br>
+            管理员：admin / 123456
+        </div>
+    </div>
+
+    <script>
+        function login(channel) {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            if (!username || !password) {
+                alert("请输入用户名和密码");
+                return;
+            }
+
+            fetch("/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password,
+                    channel: channel
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.code === 200) {
+                    alert(data.msg);
+                    window.location.href = data.redirect;
+                } else {
+                    alert(data.msg);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
